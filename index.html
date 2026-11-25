@@ -13,37 +13,38 @@
     <!-- Vue.js -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
-    <!-- Font Awesome icons -->
+    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
-    <!-- External CSS file -->
+    <!-- External CSS -->
     <link rel="stylesheet" href="style.css">
 
 </head>
 
 <body>
 
-    <!-- Main Vue application -->
     <div id="app" class="container">
 
+        <!-- Website Header -->
         <header>
 
             <h1>After School Activities</h1>
 
             <p class="subtitle">
-                Explore our classes and activities.
+                Discover exciting activities and book your lessons online.
             </p>
 
         </header>
 
-        <!-- Shopping Cart navigation -->
+        <!-- Shopping Cart Button -->
         <button
             type="button"
-            v-on:click="displayCart = !displayCart"
-            v-bind:disabled="bookingInProgress">
+            class="cart-navigation"
+            @click="displayCart = !displayCart"
+            :disabled="bookingInProgress">
 
-            <i class="fa fa-shopping-cart"></i>
+            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
 
             {{ displayCart
                 ? "Back to Lessons"
@@ -51,13 +52,22 @@
 
         </button>
 
-        <!-- Loading message -->
-        <p v-if="loadingLessons">
+        <!-- Loading Message -->
+        <p
+            v-if="loadingLessons"
+            class="loading-message"
+            role="status">
+
+            <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+
             Loading lessons from MongoDB...
+
         </p>
 
-        <!-- Database connection error -->
-        <div v-if="lessonsError">
+        <!-- Database Error -->
+        <div
+            v-if="lessonsError"
+            class="database-error">
 
             <p class="error" role="alert">
                 {{ lessonsError }}
@@ -65,131 +75,195 @@
 
             <button
                 type="button"
-                v-on:click="loadLessons">
+                @click="loadLessons">
+
                 Try Again
+
             </button>
 
         </div>
 
-        <!-- Sorting controls -->
+        <!-- Search and Sorting Controls -->
         <div
             class="sorting-controls"
             v-if="!displayCart">
 
-            <label for="sortBy">
-                Sort lessons by:
-            </label>
+            <!-- Search Bar -->
+            <div class="search-group">
 
-            <select
-                id="sortBy"
-                v-model="sortBy">
+                <label for="searchLessons">
+                    Search lessons:
+                </label>
 
-                <option value="subject">
-                    Subject
-                </option>
+                <input
+                    id="searchLessons"
+                    type="search"
+                    v-model="searchQuery"
+                    placeholder="Search by subject or location"
+                    aria-label="Search lessons by subject or location">
 
-                <option value="location">
-                    Location
-                </option>
+            </div>
 
-                <option value="price">
-                    Price
-                </option>
+            <!-- Sort By -->
+            <div class="sort-group">
 
-                <option value="spaces">
-                    Available Spaces
-                </option>
+                <label for="sortBy">
+                    Sort by:
+                </label>
 
-            </select>
+                <select
+                    id="sortBy"
+                    v-model="sortBy">
 
-            <label for="sortOrder">
-                Order:
-            </label>
+                    <option value="subject">
+                        Subject
+                    </option>
 
-            <select
-                id="sortOrder"
-                v-model="sortOrder">
+                    <option value="location">
+                        Location
+                    </option>
 
-                <option value="asc">
-                    Ascending
-                </option>
+                    <option value="price">
+                        Price
+                    </option>
 
-                <option value="desc">
-                    Descending
-                </option>
+                    <option value="spaces">
+                        Available Spaces
+                    </option>
 
-            </select>
+                </select>
+
+            </div>
+
+            <!-- Sort Order -->
+            <div class="sort-group">
+
+                <label for="sortOrder">
+                    Order:
+                </label>
+
+                <select
+                    id="sortOrder"
+                    v-model="sortOrder">
+
+                    <option value="asc">
+                        Ascending
+                    </option>
+
+                    <option value="desc">
+                        Descending
+                    </option>
+
+                </select>
+
+            </div>
 
         </div>
 
-        <!-- Lessons page -->
-        <main
-            class="lesson-grid"
-            v-if="!displayCart">
+        <!-- Lessons Page -->
+        <main v-if="!displayCart">
 
-            <!-- Lessons retrieved from MongoDB -->
-            <article
-                class="lesson-card"
-                v-for="lesson in sortedLessons"
-                v-bind:key="lesson.id">
+            <!-- No Search Results -->
+            <p
+                v-if="
+                    !loadingLessons &&
+                    !lessonsError &&
+                    sortedLessons.length === 0
+                "
+                class="no-results">
 
-                <!-- Lesson icon -->
-                <i
-                    v-bind:class="lesson.icon"
-                    class="lesson-icon"
-                    aria-hidden="true">
-                </i>
+                {{
+                    searchQuery.trim()
+                        ? "No lessons found. Try another search."
+                        : "No lessons are currently available."
+                }}
 
-                <!-- Subject -->
-                <h2>
-                    {{ lesson.subject }}
-                </h2>
+            </p>
 
-                <!-- Location -->
-                <p>
-                    Location: {{ lesson.location }}
-                </p>
+            <!-- Lesson Cards -->
+            <div class="lesson-grid">
 
-                <!-- Price -->
-                <p>
-                    Price: Rs {{ lesson.price }}
-                </p>
+                <article
+                    class="lesson-card"
+                    v-for="lesson in sortedLessons"
+                    :key="lesson.id">
 
-                <!-- Available spaces -->
-                <p class="spaces">
-                    Available spaces: {{ lesson.spaces }}
-                </p>
+                    <!-- Lesson Icon -->
+                    <i
+                        :class="lesson.icon"
+                        class="lesson-icon"
+                        aria-hidden="true">
+                    </i>
 
-                <!-- Add to Cart -->
-                <button
-                    type="button"
-                    v-on:click="addToCart(lesson)"
-                    v-bind:disabled="
-                        lesson.spaces === 0 ||
-                        loadingLessons ||
-                        !!lessonsError
-                    ">
+                    <!-- Lesson Subject -->
+                    <h2>
+                        {{ lesson.subject }}
+                    </h2>
 
-                    {{ lesson.spaces === 0
-                        ? "Fully Booked"
-                        : "Add to Cart" }}
+                    <!-- Location -->
+                    <p>
+                        <strong>Location:</strong>
+                        {{ lesson.location }}
+                    </p>
 
-                </button>
+                    <!-- Price -->
+                    <p>
+                        <strong>Price:</strong>
+                        Rs {{ lesson.price }}
+                    </p>
 
-            </article>
+                    <!-- Available Spaces -->
+                    <p class="spaces">
+
+                        <strong>Available spaces:</strong>
+                        {{ lesson.spaces }}
+
+                    </p>
+
+                    <!-- Add to Cart -->
+                    <button
+                        type="button"
+                        @click="addToCart(lesson)"
+                        :disabled="
+                            lesson.spaces <= 0 ||
+                            loadingLessons ||
+                            !!lessonsError
+                        ">
+
+                        <i
+                            class="fa fa-cart-plus"
+                            aria-hidden="true">
+                        </i>
+
+                        {{
+                            lesson.spaces <= 0
+                                ? "Fully Booked"
+                                : "Add to Cart"
+                        }}
+
+                    </button>
+
+                </article>
+
+            </div>
 
         </main>
 
-        <!-- Shopping Cart page -->
-        <section v-else>
+        <!-- Shopping Cart Page -->
+        <section v-else class="cart-section">
 
             <h2>Your Shopping Cart</h2>
 
-            <!-- Successful booking confirmation -->
+            <!-- Booking Confirmation -->
             <div
                 v-if="confirmation"
                 class="confirmation"
                 role="status">
+
+                <i
+                    class="fa fa-check-circle"
+                    aria-hidden="true">
+                </i>
 
                 <h3>Booking Confirmed!</h3>
 
@@ -202,29 +276,34 @@
                 </p>
 
                 <p>
-                    Phone: {{ confirmation.phone }}
+                    <strong>Phone:</strong>
+                    {{ confirmation.phone }}
                 </p>
 
                 <p>
-                    Lessons booked:
+                    <strong>Lessons booked:</strong>
                     {{ confirmation.lessonIds.length }}
                 </p>
 
                 <p>
-                    Total: Rs {{ confirmation.total }}
+                    <strong>Total:</strong>
+                    Rs {{ confirmation.total }}
                 </p>
 
-                <p>
-                    Booking ID: {{ confirmation.orderId }}
+                <p class="booking-id">
+                    <strong>Booking ID:</strong>
+                    {{ confirmation.orderId }}
                 </p>
 
             </div>
 
-            <!-- Cart contents -->
+            <!-- Cart and Checkout -->
             <template v-else>
 
-                <!-- Empty cart message -->
-                <p v-if="cart.length === 0">
+                <!-- Empty Cart -->
+                <p
+                    v-if="cart.length === 0"
+                    class="empty-cart">
 
                     Your shopping cart is empty.
 
@@ -232,29 +311,37 @@
 
                 <div v-else>
 
-                    <!-- Selected lessons -->
+                    <!-- Cart Items -->
                     <div
                         class="cart-item"
                         v-for="(lesson, index) in cartLessons"
-                        v-bind:key="index">
+                        :key="index">
 
                         <h3>
                             {{ lesson.subject }}
                         </h3>
 
                         <p>
-                            Location: {{ lesson.location }}
+                            <strong>Location:</strong>
+                            {{ lesson.location }}
                         </p>
 
                         <p>
-                            Price: Rs {{ lesson.price }}
+                            <strong>Price:</strong>
+                            Rs {{ lesson.price }}
                         </p>
 
-                        <!-- Remove button -->
+                        <!-- Remove from Cart -->
                         <button
                             type="button"
-                            v-on:click="removeFromCart(index)"
-                            v-bind:disabled="bookingInProgress">
+                            class="remove-button"
+                            @click="removeFromCart(index)"
+                            :disabled="bookingInProgress">
+
+                            <i
+                                class="fa fa-trash"
+                                aria-hidden="true">
+                            </i>
 
                             Remove
 
@@ -262,30 +349,35 @@
 
                     </div>
 
-                    <!-- Cart total -->
-                    <h3>
-                        Cart Total: Rs {{ cartTotal }}
-                    </h3>
+                    <!-- Cart Total -->
+                    <div class="cart-total">
 
-                    <!-- Checkout form -->
+                        <h3>
+                            Cart Total: Rs {{ cartTotal }}
+                        </h3>
+
+                    </div>
+
+                    <!-- Checkout Form -->
                     <form
                         class="checkout-box"
-                        v-on:submit.prevent="checkout">
+                        @submit.prevent="checkout">
 
                         <h3>Checkout</h3>
 
-                        <!-- Customer name -->
+                        <!-- Customer Name -->
                         <label for="customerName">
-                            Full name:
+                            Full Name:
                         </label>
 
                         <input
                             id="customerName"
                             type="text"
                             v-model="customerName"
-                            placeholder="Enter your full name">
+                            placeholder="Enter your full name"
+                            autocomplete="name">
 
-                        <!-- Name validation -->
+                        <!-- Name Validation -->
                         <p
                             class="error"
                             v-if="
@@ -293,13 +385,13 @@
                                 !isNameValid
                             ">
 
-                            Use letters and spaces only.
+                            Name must contain letters and spaces only.
 
                         </p>
 
-                        <!-- Customer phone -->
+                        <!-- Phone Number -->
                         <label for="customerPhone">
-                            Phone number:
+                            Phone Number:
                         </label>
 
                         <input
@@ -307,9 +399,10 @@
                             type="tel"
                             inputmode="numeric"
                             v-model="customerPhone"
-                            placeholder="Enter your phone number">
+                            placeholder="Enter your phone number"
+                            autocomplete="tel">
 
-                        <!-- Phone validation -->
+                        <!-- Phone Validation -->
                         <p
                             class="error"
                             v-if="
@@ -317,32 +410,39 @@
                                 !isPhoneValid
                             ">
 
-                            Use digits only
-                            (no spaces or symbols).
+                            Phone number must contain digits only.
 
                         </p>
 
-                        <!-- Booking error -->
+                        <!-- Booking Error -->
                         <p
-                            class="error"
                             v-if="bookingError"
+                            class="error"
                             role="alert">
 
                             {{ bookingError }}
 
                         </p>
 
-                        <!-- Confirm Booking button -->
+                        <!-- Confirm Booking -->
                         <button
                             type="submit"
-                            v-bind:disabled="
+                            class="checkout-button"
+                            :disabled="
                                 !isCheckoutValid ||
                                 bookingInProgress
                             ">
 
-                            {{ bookingInProgress
-                                ? "Processing Booking..."
-                                : "Confirm Booking" }}
+                            <i
+                                class="fa fa-check"
+                                aria-hidden="true">
+                            </i>
+
+                            {{
+                                bookingInProgress
+                                    ? "Processing Booking..."
+                                    : "Confirm Booking"
+                            }}
 
                         </button>
 
@@ -356,70 +456,86 @@
 
     </div>
 
-    <!-- Vue application -->
+    <!-- Vue Application -->
     <script>
 
-        // Access Vue's createApp function
         const { createApp } = Vue;
 
-        // Create the Vue application
         const app = createApp({
 
-            // Application data
+            // Application Data
             data() {
 
                 return {
 
-                    // Express backend address
+                    // Express Backend URL
                     apiUrl: "http://localhost:3000",
 
-                    // Sorting settings
+                    // Search and Sorting
+                    searchQuery: "",
                     sortBy: "subject",
                     sortOrder: "asc",
 
-                    // Shopping cart
+                    // Shopping Cart
                     cart: [],
-
-                    // Control cart visibility
                     displayCart: false,
 
-                    // Customer information
+                    // Customer Information
                     customerName: "",
                     customerPhone: "",
 
-                    // Booking confirmation
+                    // Booking Status
                     confirmation: null,
-
-                    // Booking state
                     bookingInProgress: false,
                     bookingError: "",
 
-                    // Lesson loading state
+                    // Database Loading Status
                     loadingLessons: false,
                     lessonsError: "",
 
-                    // Lessons will come from MongoDB
+                    // Lessons Loaded from MongoDB
                     lessons: []
 
                 };
 
             },
 
-            // Runs when Vue loads
+            // Runs When Website Opens
             mounted() {
 
-                // Fetch lessons from the backend
                 this.loadLessons();
 
             },
 
-            // Computed properties
+            // Computed Properties
             computed: {
 
-                // Sort lessons automatically
+                // Search and Sort Lessons
                 sortedLessons() {
 
-                    return [...this.lessons].sort((a, b) => {
+                    // Convert search to lowercase
+                    const search = this.searchQuery
+                        .trim()
+                        .toLowerCase();
+
+                    // Filter lessons by subject or location
+                    const filteredLessons = this.lessons.filter(
+                        lesson => {
+
+                            const subject = lesson.subject.toLowerCase();
+
+                            const location = lesson.location.toLowerCase();
+
+                            return (
+                                subject.includes(search) ||
+                                location.includes(search)
+                            );
+
+                        }
+                    );
+
+                    // Sort filtered lessons
+                    return filteredLessons.sort((a, b) => {
 
                         let result;
 
@@ -450,14 +566,16 @@
 
                 },
 
-                // Get lesson details for cart items
+                // Retrieve Selected Lesson Details
                 cartLessons() {
 
                     return this.cart
                         .map(lessonId => {
 
                             return this.lessons.find(lesson => {
+
                                 return lesson.id === lessonId;
+
                             });
 
                         })
@@ -465,7 +583,7 @@
 
                 },
 
-                // Calculate cart total
+                // Calculate Total Price
                 cartTotal() {
 
                     return this.cartLessons.reduce(
@@ -478,7 +596,7 @@
 
                 },
 
-                // Validate customer name
+                // Name Validation
                 isNameValid() {
 
                     return /^[A-Za-z]+(?: [A-Za-z]+)*$/.test(
@@ -487,7 +605,7 @@
 
                 },
 
-                // Validate customer phone
+                // Phone Validation
                 isPhoneValid() {
 
                     return /^[0-9]+$/.test(
@@ -496,7 +614,7 @@
 
                 },
 
-                // Check whether checkout is valid
+                // Checkout Validation
                 isCheckoutValid() {
 
                     return (
@@ -504,6 +622,7 @@
                         this.cartLessons.length === this.cart.length &&
                         this.isNameValid &&
                         this.isPhoneValid &&
+                        !this.loadingLessons &&
                         !this.lessonsError
                     );
 
@@ -511,10 +630,10 @@
 
             },
 
-            // Application methods
+            // Vue Methods
             methods: {
 
-                // Load lessons from MongoDB through Express
+                // Fetch Lessons from MongoDB
                 async loadLessons() {
 
                     this.loadingLessons = true;
@@ -523,33 +642,29 @@
 
                     try {
 
-                        // Request lessons from the backend
                         const response = await fetch(
                             `${this.apiUrl}/lessons`
                         );
 
-                        // Check the response
                         if (!response.ok) {
 
                             throw new Error(
-                                "Failed to retrieve lessons."
+                                "Failed to load lessons."
                             );
 
                         }
 
-                        // Convert JSON response into an array
                         const lessons = await response.json();
 
                         if (!Array.isArray(lessons)) {
 
                             throw new Error(
-                                "Invalid lesson data received."
+                                "Invalid lesson data."
                             );
 
                         }
 
-                        // Account for lessons already in the cart
-                        // These spaces are only reserved locally
+                        // Adjust displayed spaces for cart items
                         this.lessons = lessons.map(lesson => {
 
                             const selectedQuantity =
@@ -558,11 +673,14 @@
                                 ).length;
 
                             return {
+
                                 ...lesson,
+
                                 spaces: Math.max(
                                     0,
                                     lesson.spaces - selectedQuantity
                                 )
+
                             };
 
                         });
@@ -575,8 +693,8 @@
                         );
 
                         this.lessonsError =
-                            "Unable to load lessons from the database. " +
-                            "Check that your backend is running.";
+                            "Unable to load lessons. " +
+                            "Please check your backend connection.";
 
                     } finally {
 
@@ -586,23 +704,22 @@
 
                 },
 
-                // Add lesson to shopping cart
+                // Add Lesson to Cart
                 addToCart(lesson) {
 
-                    // Check whether spaces are available
                     if (
                         lesson.spaces > 0 &&
                         !this.loadingLessons &&
                         !this.lessonsError
                     ) {
 
-                        // Add selected lesson ID
+                        // Add Lesson ID
                         this.cart.push(lesson.id);
 
-                        // Reduce displayed spaces locally
+                        // Reduce Local Displayed Spaces
                         lesson.spaces--;
 
-                        // Clear previous messages
+                        // Clear Old Messages
                         this.confirmation = null;
                         this.bookingError = "";
 
@@ -610,35 +727,34 @@
 
                 },
 
-                // Remove lesson from shopping cart
+                // Remove Lesson from Cart
                 removeFromCart(index) {
 
-                    // Get selected lesson ID
                     const lessonId = this.cart[index];
 
-                    // Find the original lesson
                     const lesson = this.lessons.find(item => {
+
                         return item.id === lessonId;
+
                     });
 
-                    // Restore the locally reserved space
+                    // Restore Local Displayed Space
                     if (lesson) {
 
                         lesson.spaces++;
 
                     }
 
-                    // Remove the selected item
+                    // Remove Selected Cart Item
                     this.cart.splice(index, 1);
 
                     this.bookingError = "";
 
                 },
 
-                // Send booking to the Express backend
+                // Submit Booking to Express and MongoDB
                 async checkout() {
 
-                    // Prevent invalid or duplicate submissions
                     if (
                         !this.isCheckoutValid ||
                         this.bookingInProgress
@@ -652,7 +768,7 @@
 
                     this.bookingError = "";
 
-                    // Prepare customer booking information
+                    // Prepare Booking Data
                     const order = {
 
                         name: this.customerName.trim(),
@@ -665,24 +781,26 @@
 
                     try {
 
-                        // Send booking to MongoDB through Express
+                        // POST Booking to Express
                         const response = await fetch(
                             `${this.apiUrl}/orders`,
                             {
+
                                 method: "POST",
 
                                 headers: {
+
                                     "Content-Type": "application/json"
+
                                 },
 
                                 body: JSON.stringify(order)
+
                             }
                         );
 
-                        // Read the backend response
                         const result = await response.json();
 
-                        // Check whether booking succeeded
                         if (!response.ok) {
 
                             throw new Error(
@@ -692,7 +810,7 @@
 
                         }
 
-                        // Show actual booking confirmation
+                        // Display Booking Confirmation
                         this.confirmation = {
 
                             name: order.name,
@@ -707,15 +825,14 @@
 
                         };
 
-                        // Empty the cart only after success
+                        // Clear Shopping Cart
                         this.cart = [];
 
-                        // Clear checkout fields
+                        // Clear Customer Details
                         this.customerName = "";
-
                         this.customerPhone = "";
 
-                        // Refresh availability from MongoDB
+                        // Reload Latest Spaces from MongoDB
                         await this.loadLessons();
 
                     } catch (error) {
@@ -729,6 +846,10 @@
                             error.message ||
                             "Unable to complete booking.";
 
+                        // Refresh availability after failed bookings
+                        // without clearing the customer's cart
+                        await this.loadLessons();
+
                     } finally {
 
                         this.bookingInProgress = false;
@@ -741,7 +862,7 @@
 
         });
 
-        // Mount Vue application
+        // Start Vue Application
         app.mount("#app");
 
     </script>
