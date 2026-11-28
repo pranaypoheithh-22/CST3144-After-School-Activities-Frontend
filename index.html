@@ -4,7 +4,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>LearnHub | After-School Activities</title>
 
@@ -17,8 +21,9 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
     >
 
-    <!-- External CSS -->
+    <!-- External Stylesheet -->
     <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
@@ -26,7 +31,7 @@
     <div id="app" class="container">
 
         <!-- ===================================== -->
-        <!-- LEARNHUB WEBSITE HEADER               -->
+        <!-- LEARNHUB HEADER                       -->
         <!-- ===================================== -->
 
         <header>
@@ -109,7 +114,7 @@
 
 
         <!-- ===================================== -->
-        <!-- SEARCH AND SORTING CONTROLS           -->
+        <!-- SEARCH AND SORTING                    -->
         <!-- ===================================== -->
 
         <div
@@ -117,7 +122,7 @@
             v-if="!displayCart"
         >
 
-            <!-- Search Lessons -->
+            <!-- Search -->
             <div class="search-group">
 
                 <label for="searchLessons">
@@ -219,7 +224,10 @@
             </p>
 
 
-            <!-- Lesson Cards -->
+            <!-- ================================= -->
+            <!-- LESSON GRID                       -->
+            <!-- ================================= -->
+
             <div class="lesson-grid">
 
                 <article
@@ -228,12 +236,16 @@
                     :key="lesson.id"
                 >
 
-                    <!-- Lesson Icon -->
-                    <i
-                        :class="lesson.icon"
-                        class="lesson-icon"
-                        aria-hidden="true"
-                    ></i>
+                    <!-- ========================= -->
+                    <!-- NEW LESSON IMAGE          -->
+                    <!-- ========================= -->
+
+                    <img
+                        :src="`${apiUrl}/images/${lesson.id}.jpg`"
+                        :alt="lesson.subject + ' lesson'"
+                        class="lesson-image"
+                        loading="lazy"
+                    >
 
 
                     <!-- Lesson Subject -->
@@ -242,14 +254,14 @@
                     </h2>
 
 
-                    <!-- Lesson Location -->
+                    <!-- Location -->
                     <p>
                         <strong>Location:</strong>
                         {{ lesson.location }}
                     </p>
 
 
-                    <!-- Lesson Price -->
+                    <!-- Price -->
                     <p>
                         <strong>Price:</strong>
                         Rs {{ lesson.price }}
@@ -265,7 +277,7 @@
                     </p>
 
 
-                    <!-- Add to Cart Button -->
+                    <!-- Add to Cart -->
                     <button
                         type="button"
                         @click="addToCart(lesson)"
@@ -362,7 +374,7 @@
 
             <template v-else>
 
-                <!-- Empty Cart Message -->
+                <!-- Empty Cart -->
                 <p
                     v-if="cart.length === 0"
                     class="empty-cart"
@@ -373,7 +385,7 @@
 
                 <div v-else>
 
-                    <!-- Shopping Cart Items -->
+                    <!-- Cart Items -->
                     <div
                         class="cart-item"
                         v-for="(lesson, index) in cartLessons"
@@ -395,7 +407,7 @@
                         </p>
 
 
-                        <!-- Remove from Cart -->
+                        <!-- Remove Button -->
                         <button
                             type="button"
                             class="remove-button"
@@ -415,7 +427,10 @@
                     </div>
 
 
-                    <!-- Shopping Cart Total -->
+                    <!-- ================================= -->
+                    <!-- CART TOTAL                        -->
+                    <!-- ================================= -->
+
                     <div class="cart-total">
 
                         <h3>
@@ -437,7 +452,7 @@
                         <h3>Checkout</h3>
 
 
-                        <!-- Customer Full Name -->
+                        <!-- Customer Name -->
                         <label for="customerName">
                             Full Name:
                         </label>
@@ -559,7 +574,7 @@
 
                 return {
 
-                    // Deployed Render Backend URL
+                    // Deployed Render Backend
                     apiUrl: "https://cst3144-after-school-activities-backend.onrender.com",
 
                     // Search and Sorting
@@ -575,7 +590,7 @@
                     customerName: "",
                     customerPhone: "",
 
-                    // Booking Information
+                    // Booking Status
                     confirmation: null,
                     bookingInProgress: false,
                     bookingError: "",
@@ -584,7 +599,7 @@
                     loadingLessons: false,
                     lessonsError: "",
 
-                    // Lessons from MongoDB
+                    // MongoDB Lessons
                     lessons: []
 
                 };
@@ -593,7 +608,7 @@
 
 
             // =====================================
-            // LOAD LESSONS WHEN PAGE OPENS
+            // LOAD LESSONS ON PAGE START
             // =====================================
 
             mounted() {
@@ -620,7 +635,7 @@
                         .toLowerCase();
 
 
-                    // Search by subject or location
+                    // Filter lessons
                     const filteredLessons = this.lessons.filter(
                         lesson => {
 
@@ -644,19 +659,19 @@
 
                         let result;
 
+                        // Alphabetical sorting
                         if (
                             this.sortBy === "subject" ||
                             this.sortBy === "location"
                         ) {
 
-                            // Alphabetical Sorting
                             result = a[this.sortBy].localeCompare(
                                 b[this.sortBy]
                             );
 
                         } else {
 
-                            // Numerical Sorting
+                            // Numerical sorting
                             result =
                                 a[this.sortBy] - b[this.sortBy];
 
@@ -673,7 +688,7 @@
 
 
                 // =================================
-                // GET CART LESSON DETAILS
+                // CART LESSON DETAILS
                 // =================================
 
                 cartLessons() {
@@ -694,7 +709,7 @@
 
 
                 // =================================
-                // CALCULATE CART TOTAL
+                // CART TOTAL
                 // =================================
 
                 cartTotal() {
@@ -725,7 +740,7 @@
 
 
                 // =================================
-                // VALIDATE CUSTOMER PHONE
+                // VALIDATE PHONE NUMBER
                 // =================================
 
                 isPhoneValid() {
@@ -738,7 +753,7 @@
 
 
                 // =================================
-                // VALIDATE CHECKOUT FORM
+                // VALIDATE CHECKOUT
                 // =================================
 
                 isCheckoutValid() {
@@ -764,7 +779,7 @@
             methods: {
 
                 // =================================
-                // FETCH LESSONS FROM RENDER
+                // LOAD LESSONS FROM MONGODB
                 // =================================
 
                 async loadLessons() {
@@ -775,7 +790,7 @@
 
                     try {
 
-                        // Fetch lessons from Express backend
+                        // Fetch lessons through Render
                         const response = await fetch(
                             `${this.apiUrl}/lessons`
                         );
@@ -788,7 +803,7 @@
 
                         }
 
-                        // Read lesson data
+                        // Convert response to JSON
                         const lessons = await response.json();
 
                         if (!Array.isArray(lessons)) {
@@ -799,11 +814,9 @@
 
                         }
 
-                        // Update displayed lesson availability
+                        // Adjust spaces for selected cart items
                         this.lessons = lessons.map(lesson => {
 
-                            // Count how many times the lesson
-                            // has been added to the cart
                             const selectedQuantity =
                                 this.cart.filter(
                                     id => id === lesson.id
@@ -843,7 +856,7 @@
 
 
                 // =================================
-                // ADD LESSON TO SHOPPING CART
+                // ADD TO CART
                 // =================================
 
                 addToCart(lesson) {
@@ -857,10 +870,10 @@
                         // Add lesson ID to cart
                         this.cart.push(lesson.id);
 
-                        // Decrease displayed spaces locally
+                        // Reduce displayed spaces
                         lesson.spaces--;
 
-                        // Clear old messages
+                        // Clear messages
                         this.confirmation = null;
                         this.bookingError = "";
 
@@ -870,29 +883,29 @@
 
 
                 // =================================
-                // REMOVE LESSON FROM CART
+                // REMOVE FROM CART
                 // =================================
 
                 removeFromCart(index) {
 
-                    // Get lesson ID
+                    // Get selected lesson ID
                     const lessonId = this.cart[index];
 
-                    // Find lesson
+                    // Find the lesson
                     const lesson = this.lessons.find(item => {
 
                         return item.id === lessonId;
 
                     });
 
-                    // Restore displayed space
+                    // Restore displayed availability
                     if (lesson) {
 
                         lesson.spaces++;
 
                     }
 
-                    // Remove lesson from cart
+                    // Remove selected lesson
                     this.cart.splice(index, 1);
 
                     this.bookingError = "";
@@ -906,7 +919,7 @@
 
                 async checkout() {
 
-                    // Prevent invalid or duplicate submissions
+                    // Prevent invalid submissions
                     if (
                         !this.isCheckoutValid ||
                         this.bookingInProgress
@@ -921,7 +934,7 @@
                     this.bookingError = "";
 
 
-                    // Customer booking information
+                    // Prepare customer order
                     const order = {
 
                         name: this.customerName.trim(),
@@ -934,7 +947,7 @@
 
                     try {
 
-                        // Send order to Render backend
+                        // Submit booking to backend
                         const response = await fetch(
                             `${this.apiUrl}/orders`,
                             {
@@ -942,9 +955,7 @@
                                 method: "POST",
 
                                 headers: {
-
                                     "Content-Type": "application/json"
-
                                 },
 
                                 body: JSON.stringify(order)
@@ -953,11 +964,11 @@
                         );
 
 
-                        // Read backend response
+                        // Read backend result
                         const result = await response.json();
 
 
-                        // Handle unsuccessful booking
+                        // Handle booking error
                         if (!response.ok) {
 
                             throw new Error(
@@ -968,7 +979,7 @@
                         }
 
 
-                        // Display booking confirmation
+                        // Booking confirmation
                         this.confirmation = {
 
                             name: order.name,
@@ -984,16 +995,16 @@
                         };
 
 
-                        // Empty the cart after booking
+                        // Clear shopping cart
                         this.cart = [];
 
 
-                        // Clear customer details
+                        // Clear customer information
                         this.customerName = "";
                         this.customerPhone = "";
 
 
-                        // Refresh available spaces from MongoDB
+                        // Reload updated lesson spaces
                         await this.loadLessons();
 
                     } catch (error) {
@@ -1008,8 +1019,7 @@
                             "Unable to complete booking.";
 
 
-                        // Refresh lesson availability
-                        // Keep cart items after a failed booking
+                        // Keep cart and refresh availability
                         await this.loadLessons();
 
                     } finally {
@@ -1026,7 +1036,7 @@
 
 
         // =====================================
-        // START LEARNHUB APPLICATION
+        // START LEARNHUB
         // =====================================
 
         app.mount("#app");
