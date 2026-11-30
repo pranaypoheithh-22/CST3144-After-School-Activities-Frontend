@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +17,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
     >
 
-    <!-- External Stylesheet -->
+    <!-- External CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -25,7 +26,7 @@
 <div id="app" class="container">
 
     <!-- ===================================== -->
-    <!-- LEARNHUB HEADER                       -->
+    <!-- HEADER                                -->
     <!-- ===================================== -->
 
     <header>
@@ -64,7 +65,7 @@
 
 
     <!-- ===================================== -->
-    <!-- DATABASE STATUS                       -->
+    <!-- LOADING MESSAGE                       -->
     <!-- ===================================== -->
 
     <p
@@ -79,6 +80,11 @@
 
         Loading lessons from MongoDB...
     </p>
+
+
+    <!-- ===================================== -->
+    <!-- DATABASE ERROR                        -->
+    <!-- ===================================== -->
 
     <div
         v-if="lessonsError"
@@ -98,7 +104,7 @@
 
 
     <!-- ===================================== -->
-    <!-- SEARCH AND SORTING                    -->
+    <!-- SEARCH, TEACHERS AND SORTING          -->
     <!-- ===================================== -->
 
     <div
@@ -106,7 +112,10 @@
         v-if="!displayCart"
     >
 
-        <!-- Search -->
+        <!-- ================================= -->
+        <!-- BACKEND SEARCH                    -->
+        <!-- ================================= -->
+
         <div class="search-group">
 
             <label for="searchLessons">
@@ -124,7 +133,42 @@
         </div>
 
 
-        <!-- Sort By -->
+        <!-- ================================= -->
+        <!-- TEACHER SELECTION                 -->
+        <!-- ================================= -->
+
+        <div class="sort-group">
+
+            <label for="teacherSelect">
+                Select Teacher:
+            </label>
+
+            <select
+                id="teacherSelect"
+                v-model="selectedTeacher"
+            >
+
+                <option value="">
+                    All Teachers
+                </option>
+
+                <option
+                    v-for="teacher in teacherOptions"
+                    :key="teacher"
+                    :value="teacher"
+                >
+                    {{ teacher }}
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- SORT BY                           -->
+        <!-- ================================= -->
+
         <div class="sort-group">
 
             <label for="sortBy">
@@ -159,7 +203,10 @@
         </div>
 
 
-        <!-- Sort Order -->
+        <!-- ================================= -->
+        <!-- SORT ORDER                        -->
+        <!-- ================================= -->
+
         <div class="sort-group">
 
             <label for="sortOrder">
@@ -185,12 +232,12 @@
 
 
     <!-- ===================================== -->
-    <!-- LESSON LISTING PAGE                   -->
+    <!-- LESSON LISTING                        -->
     <!-- ===================================== -->
 
     <main v-if="!displayCart">
 
-        <!-- Backend Search Loading -->
+        <!-- Search Loading -->
         <p
             v-if="searchLoading && !loadingLessons"
             class="loading-message"
@@ -205,7 +252,7 @@
         </p>
 
 
-        <!-- Backend Search Error -->
+        <!-- Search Error -->
         <p
             v-if="searchError && !loadingLessons"
             class="error"
@@ -215,7 +262,7 @@
         </p>
 
 
-        <!-- No Search Results -->
+        <!-- No Results -->
         <p
             v-if="
                 !loadingLessons &&
@@ -227,8 +274,8 @@
             class="no-results"
         >
             {{
-                searchQuery.trim()
-                    ? "No lessons found. Try another search."
+                searchQuery.trim() || selectedTeacher
+                    ? "No lessons match your filters. Try another search or teacher."
                     : "No lessons are currently available."
             }}
         </p>
@@ -264,21 +311,21 @@
                 </h2>
 
 
-                <!-- Teacher -->
+                <!-- Teacher Name -->
                 <p class="lesson-teacher">
                     <strong>Teacher:</strong>
                     {{ lesson.teacher || "Not assigned" }}
                 </p>
 
 
-                <!-- Location -->
+                <!-- Lesson Location -->
                 <p>
                     <strong>Location:</strong>
                     {{ lesson.location }}
                 </p>
 
 
-                <!-- Price -->
+                <!-- Lesson Price -->
                 <p>
                     <strong>Price:</strong>
                     Rs {{ lesson.price }}
@@ -302,6 +349,7 @@
                         !!lessonsError
                     "
                 >
+
                     <i
                         class="fa fa-cart-plus"
                         aria-hidden="true"
@@ -312,6 +360,7 @@
                             ? "Fully Booked"
                             : "Add to Cart"
                     }}
+
                 </button>
 
             </article>
@@ -398,7 +447,10 @@
 
             <div v-else>
 
-                <!-- Cart Items -->
+                <!-- ================================= -->
+                <!-- CART ITEMS                        -->
+                <!-- ================================= -->
+
                 <div
                     class="cart-item"
                     v-for="(lesson, index) in cartLessons"
@@ -441,11 +493,16 @@
                 </div>
 
 
-                <!-- Cart Total -->
+                <!-- ================================= -->
+                <!-- CART TOTAL                        -->
+                <!-- ================================= -->
+
                 <div class="cart-total">
+
                     <h3>
                         Cart Total: Rs {{ cartTotal }}
                     </h3>
+
                 </div>
 
 
@@ -474,6 +531,8 @@
                         autocomplete="name"
                     >
 
+
+                    <!-- Name Validation -->
                     <p
                         class="error"
                         v-if="
@@ -499,6 +558,8 @@
                         autocomplete="tel"
                     >
 
+
+                    <!-- Phone Validation -->
                     <p
                         class="error"
                         v-if="
@@ -529,6 +590,7 @@
                             bookingInProgress
                         "
                     >
+
                         <i
                             class="fa fa-check"
                             aria-hidden="true"
@@ -539,6 +601,7 @@
                                 ? "Processing Booking..."
                                 : "Confirm Booking"
                         }}
+
                     </button>
 
                 </form>
@@ -553,7 +616,7 @@
 
 
 <!-- ===================================== -->
-<!-- LEARNHUB VUE APPLICATION              -->
+<!-- VUE APPLICATION                       -->
 <!-- ===================================== -->
 
 <script>
@@ -565,8 +628,8 @@ const { createApp } = Vue;
 // BACKEND CONFIGURATION
 // =====================================
 
-// Use localhost during local testing.
-// Use the existing Render URL when deployed.
+// Use local backend for Live Server testing.
+// Use Render backend on GitHub Pages.
 
 const isLocal = [
     "localhost",
@@ -584,6 +647,7 @@ const app = createApp({
 
         return {
 
+            // Existing Backend URL
             apiUrl: isLocal
                 ? "http://localhost:3000"
                 : "https://cst3144-after-school-activities-backend.onrender.com",
@@ -595,15 +659,22 @@ const app = createApp({
 
             searchQuery: "",
 
-            // IDs returned by backend search
             searchResultIds: null,
 
             searchLoading: false,
+
             searchError: "",
 
-            // Debounce and request tracking
             searchTimeoutId: null,
+
             searchRequestId: 0,
+
+
+            // =================================
+            // TEACHER SELECTION
+            // =================================
+
+            selectedTeacher: "",
 
 
             // =================================
@@ -611,6 +682,7 @@ const app = createApp({
             // =================================
 
             sortBy: "subject",
+
             sortOrder: "asc",
 
 
@@ -619,6 +691,7 @@ const app = createApp({
             // =================================
 
             cart: [],
+
             displayCart: false,
 
 
@@ -627,6 +700,7 @@ const app = createApp({
             // =================================
 
             customerName: "",
+
             customerPhone: "",
 
 
@@ -635,7 +709,9 @@ const app = createApp({
             // =================================
 
             confirmation: null,
+
             bookingInProgress: false,
+
             bookingError: "",
 
 
@@ -644,11 +720,12 @@ const app = createApp({
             // =================================
 
             loadingLessons: false,
+
             lessonsError: "",
 
 
             // =================================
-            // ALL MONGODB LESSONS
+            // ALL LESSONS FROM MONGODB
             // =================================
 
             lessons: []
@@ -659,7 +736,7 @@ const app = createApp({
 
 
     // =====================================
-    // LOAD LESSONS ON PAGE START
+    // LOAD LESSONS ON START
     // =====================================
 
     mounted() {
@@ -670,7 +747,7 @@ const app = createApp({
 
 
     // =====================================
-    // CLEAR SEARCH TIMER
+    // CLEAN UP SEARCH TIMER
     // =====================================
 
     beforeUnmount() {
@@ -681,7 +758,7 @@ const app = createApp({
 
 
     // =====================================
-    // WATCH FOR SEARCH INPUT CHANGES
+    // WATCH SEARCH INPUT
     // =====================================
 
     watch: {
@@ -690,13 +767,17 @@ const app = createApp({
 
             clearTimeout(this.searchTimeoutId);
 
-            // Invalidate older search requests
+
+            // Invalidate previous requests
             this.searchRequestId++;
+
 
             this.searchError = "";
 
 
-            // Empty search shows all lessons
+            // Empty search: show all lessons
+            // or lessons for selected teacher.
+
             if (!this.searchQuery.trim()) {
 
                 this.searchResultIds = null;
@@ -708,13 +789,13 @@ const app = createApp({
             }
 
 
-            // Hide results from previous search
+            // Hide old results
             this.searchResultIds = [];
 
             this.searchLoading = true;
 
 
-            // Wait 300 ms after typing
+            // Debounce backend requests
             this.searchTimeoutId = setTimeout(() => {
 
                 this.searchLessons();
@@ -733,32 +814,103 @@ const app = createApp({
     computed: {
 
         // =================================
-        // SORT BACKEND SEARCH RESULTS
+        // GENERATE TEACHER OPTIONS
+        // =================================
+
+        teacherOptions() {
+
+            // Get teacher names from the
+            // complete MongoDB lesson list.
+
+            const teachers = this.lessons
+                .map(lesson => {
+
+                    return typeof lesson.teacher === "string"
+                        ? lesson.teacher.trim()
+                        : "";
+
+                })
+                .filter(name => name.length > 0);
+
+
+            // Remove duplicates
+            const uniqueTeachers = [
+                ...new Set(teachers)
+            ];
+
+
+            // Sort teachers alphabetically
+            return uniqueTeachers.sort((a, b) => {
+
+                return a.localeCompare(
+                    b,
+                    undefined,
+                    {
+                        sensitivity: "base"
+                    }
+                );
+
+            });
+
+        },
+
+
+        // =================================
+        // FILTER AND SORT LESSONS
         // =================================
 
         sortedLessons() {
 
-            // Backend search supplies matching IDs.
-            // Keep the original lesson list intact.
+            // =================================
+            // STEP 1: BACKEND SEARCH RESULTS
+            // =================================
 
-            const matchingLessons =
+            // A null value means no active search.
+            // Otherwise use IDs returned by Express.
+
+            const matchingIds =
                 this.searchResultIds === null
-                    ? this.lessons
-                    : this.lessons.filter(lesson => {
-
-                        return this.searchResultIds
-                            .includes(lesson.id);
-
-                    });
+                    ? null
+                    : new Set(this.searchResultIds);
 
 
-            // Sort matching lessons
-            return [...matchingLessons].sort((a, b) => {
+            // =================================
+            // STEP 2: TEACHER SELECTION
+            // =================================
+
+            const filteredLessons =
+                this.lessons.filter(lesson => {
+
+                    // Must match backend search
+                    const matchesSearch =
+                        matchingIds === null ||
+                        matchingIds.has(lesson.id);
+
+
+                    // Must match selected teacher
+                    const matchesTeacher =
+                        !this.selectedTeacher ||
+                        lesson.teacher === this.selectedTeacher;
+
+
+                    return (
+                        matchesSearch &&
+                        matchesTeacher
+                    );
+
+                });
+
+
+            // =================================
+            // STEP 3: SORT RESULTS
+            // =================================
+
+            return [...filteredLessons].sort((a, b) => {
 
                 let result;
 
 
-                // Alphabetical sorting
+                // Alphabetical fields
                 if (
                     [
                         "subject",
@@ -767,10 +919,17 @@ const app = createApp({
                     ].includes(this.sortBy)
                 ) {
 
-                    result = String(
+                    const valueA = String(
                         a[this.sortBy] || ""
-                    ).localeCompare(
-                        String(b[this.sortBy] || ""),
+                    );
+
+                    const valueB = String(
+                        b[this.sortBy] || ""
+                    );
+
+
+                    result = valueA.localeCompare(
+                        valueB,
                         undefined,
                         {
                             sensitivity: "base"
@@ -779,7 +938,7 @@ const app = createApp({
 
                 } else {
 
-                    // Numerical sorting
+                    // Numerical fields
                     result =
                         a[this.sortBy] -
                         b[this.sortBy];
@@ -787,6 +946,7 @@ const app = createApp({
                 }
 
 
+                // Ascending or descending
                 return this.sortOrder === "asc"
                     ? result
                     : -result;
@@ -802,8 +962,9 @@ const app = createApp({
 
         cartLessons() {
 
-            // Always look up lessons in the
-            // complete list, not search results.
+            // Always use all lessons.
+            // Searching or selecting teachers
+            // must not remove cart items.
 
             return this.cart
                 .map(lessonId => {
@@ -901,11 +1062,12 @@ const app = createApp({
             const search =
                 this.searchQuery.trim();
 
+
             const requestId =
                 ++this.searchRequestId;
 
 
-            // Show all lessons if input is empty
+            // Empty search
             if (!search) {
 
                 this.searchResultIds = null;
@@ -926,7 +1088,7 @@ const app = createApp({
 
             try {
 
-                // Send search to Express backend
+                // Search through Express API
                 const response = await fetch(
                     `${this.apiUrl}/lessons?search=${encodeURIComponent(search)}`
                 );
@@ -941,7 +1103,6 @@ const app = createApp({
                 }
 
 
-                // Read matching lessons
                 const results =
                     await response.json();
 
@@ -955,7 +1116,7 @@ const app = createApp({
                 }
 
 
-                // Ignore responses for old searches
+                // Ignore outdated requests
                 if (
                     requestId !== this.searchRequestId
                 ) {
@@ -965,7 +1126,7 @@ const app = createApp({
                 }
 
 
-                // Store IDs supplied by backend
+                // Save matching lesson IDs
                 this.searchResultIds = results.map(
                     lesson => lesson.id
                 );
@@ -986,7 +1147,9 @@ const app = createApp({
                     error
                 );
 
+
                 this.searchResultIds = [];
+
 
                 this.searchError =
                     "Unable to search lessons. " +
@@ -1007,9 +1170,9 @@ const app = createApp({
         },
 
 
-        // =================================
-        // LOAD ALL LESSONS FROM MONGODB
-        // =================================
+        // =====================================
+        // LOAD LESSONS FROM MONGODB
+        // =====================================
 
         async loadLessons() {
 
@@ -1020,6 +1183,7 @@ const app = createApp({
 
             try {
 
+                // Get all lessons
                 const response = await fetch(
                     `${this.apiUrl}/lessons`
                 );
@@ -1047,9 +1211,8 @@ const app = createApp({
                 }
 
 
-                // Keep full lesson list for cart.
-                // Subtract selected cart quantities
-                // from displayed availability.
+                // Keep complete lesson list.
+                // Account for quantities in cart.
 
                 this.lessons = lessons.map(lesson => {
 
@@ -1073,9 +1236,7 @@ const app = createApp({
                 });
 
 
-                // Refresh active backend search
-                // after booking or reloading lessons.
-
+                // Refresh backend search if active
                 if (this.searchQuery.trim()) {
 
                     await this.searchLessons();
@@ -1088,6 +1249,7 @@ const app = createApp({
                     "Error loading lessons:",
                     error
                 );
+
 
                 this.lessonsError =
                     "Unable to load lessons. " +
@@ -1102,9 +1264,9 @@ const app = createApp({
         },
 
 
-        // =================================
+        // =====================================
         // ADD LESSON TO CART
-        // =================================
+        // =====================================
 
         addToCart(lesson) {
 
@@ -1114,11 +1276,11 @@ const app = createApp({
                 !this.lessonsError
             ) {
 
-                // Add selected lesson ID
+                // Add lesson ID to cart
                 this.cart.push(lesson.id);
 
 
-                // Reduce displayed spaces
+                // Reduce displayed availability
                 lesson.spaces--;
 
 
@@ -1132,9 +1294,9 @@ const app = createApp({
         },
 
 
-        // =================================
+        // =====================================
         // REMOVE LESSON FROM CART
-        // =================================
+        // =====================================
 
         removeFromCart(index) {
 
@@ -1142,7 +1304,7 @@ const app = createApp({
                 this.cart[index];
 
 
-            // Find lesson in full lesson list
+            // Find selected lesson in full list
             const lesson = this.lessons.find(item => {
 
                 return item.id === lessonId;
@@ -1158,20 +1320,22 @@ const app = createApp({
             }
 
 
-            // Remove item from cart
+            // Remove lesson from cart
             this.cart.splice(index, 1);
+
 
             this.bookingError = "";
 
         },
 
 
-        // =================================
+        // =====================================
         // SUBMIT BOOKING TO MONGODB
-        // =================================
+        // =====================================
 
         async checkout() {
 
+            // Validate before submitting
             if (
                 !this.isCheckoutValid ||
                 this.bookingInProgress
@@ -1201,7 +1365,7 @@ const app = createApp({
 
             try {
 
-                // Send booking to Express
+                // Send booking to backend
                 const response = await fetch(
                     `${this.apiUrl}/orders`,
                     {
@@ -1218,7 +1382,7 @@ const app = createApp({
                 );
 
 
-                // Read booking result
+                // Read response
                 const result =
                     await response.json();
 
@@ -1233,7 +1397,7 @@ const app = createApp({
                 }
 
 
-                // Save confirmation details
+                // Save booking confirmation
                 this.confirmation = {
 
                     name: order.name,
@@ -1251,7 +1415,7 @@ const app = createApp({
                 };
 
 
-                // Clear shopping cart
+                // Clear cart
                 this.cart = [];
 
 
@@ -1261,7 +1425,7 @@ const app = createApp({
                 this.customerPhone = "";
 
 
-                // Reload latest availability
+                // Reload current availability
                 await this.loadLessons();
 
             } catch (error) {
@@ -1271,12 +1435,13 @@ const app = createApp({
                     error
                 );
 
+
                 this.bookingError =
                     error.message ||
                     "Unable to complete booking.";
 
 
-                // Keep cart and refresh availability
+                // Keep cart and refresh spaces
                 await this.loadLessons();
 
             } finally {
