@@ -1,19 +1,26 @@
+# LearnHub — Frontend
 
-# LearnHub - After-School Activities
+## CST3144 Full Stack Development Coursework
 
-## CST3144 Full Stack Web Development Coursework
+LearnHub is an after-school activities booking website developed using Vue.js, HTML, CSS and JavaScript.
 
-LearnHub is an after-school activities booking website developed using Vue.js, Express.js and MongoDB Atlas.
+The application allows students and parents to browse available lessons, search and sort activities, add lessons to a shopping cart and complete bookings.
 
-The website allows students and parents to browse activities, search for lessons, view teacher information and book available spaces.
+This repository contains the frontend application.
 
-## Live Website
+## Live Application
+
+**Frontend GitHub Repository:**
+
+https://github.com/pranaypoheithh-22/CST3144-After-School-Activities-Frontend
+
+**Live Website (GitHub Pages):**
 
 https://pranaypoheithh-22.github.io/CST3144-After-School-Activities-Frontend/
 
-## Backend API
+**Backend API (Render):**
 
-https://cst3144-after-school-activities-backend.onrender.com
+https://cst3144-after-school-activities-backend.onrender.com/lessons
 
 ## Technologies Used
 
@@ -22,51 +29,49 @@ https://cst3144-after-school-activities-backend.onrender.com
 - JavaScript
 - Vue.js 3
 - Font Awesome
-- Express.js
-- Node.js
-- MongoDB Atlas
+- Fetch API
 - Git and GitHub
 - GitHub Pages
-- Render
 
-## Website Features
+Vue.js is loaded using a CDN.
 
-### Lesson Listings
+The frontend communicates with the Express.js backend using JavaScript `fetch()`.
 
-The website displays 10 after-school activities:
+## Frontend Features
 
-1. Art
-2. Mathematics
-3. Science
-4. Music
-5. Football
-6. Computer Science
-7. English
-8. Photography
-9. Geography
-10. Dance
+### 1. Display Lessons
 
-Each lesson displays:
+The website displays 10 after-school lessons and activities.
 
-- Lesson image
+Each lesson includes:
+
 - Subject
 - Teacher name
 - Location
-- Price in Mauritian rupees
+- Price
 - Available spaces
+- Lesson image
 - Add to Cart button
 
-### Search
+Lessons are retrieved from MongoDB Atlas through the Express.js backend.
 
-Users can search for lessons by:
+Vue.js `v-for` is used to display the lessons dynamically.
 
-- Subject
-- Location
-- Teacher name
+### 2. Search Functionality
 
-### Sorting
+Users can search for lessons using the search bar.
 
-Lessons can be sorted by:
+The current frontend search supports:
+
+- Subject names
+- Locations
+- Teacher names
+
+The search functionality uses Vue.js to filter the retrieved lesson data.
+
+### 3. Sorting Functionality
+
+Users can sort lessons by:
 
 - Subject
 - Teacher
@@ -74,62 +79,179 @@ Lessons can be sorted by:
 - Price
 - Available spaces
 
-Both ascending and descending sorting are supported.
+Each sorting option supports:
 
-### Shopping Cart
+- Ascending order
+- Descending order
+
+Sorting is implemented using JavaScript and Vue.js computed properties.
+
+### 4. Add to Cart
+
+Each lesson has an Add to Cart button.
+
+When a user clicks Add to Cart:
+
+1. The selected lesson is added to the shopping cart.
+2. The cart quantity increases.
+3. The displayed available spaces decrease by one.
+
+The Add to Cart button is disabled when no spaces remain.
+
+The button remains visible even when a lesson is fully booked.
+
+### 5. Shopping Cart
+
+The shopping cart displays the lessons selected by the customer.
 
 Users can:
 
-- Add lessons to the cart
-- Remove lessons from the cart
-- View selected lessons
-- View the total booking price
+- Open the shopping cart.
+- View selected lessons.
+- View lesson information and prices.
+- Remove lessons from the cart.
+- Return to the lesson listing page.
 
-### Checkout
+Removing a lesson restores its displayed availability.
 
-The checkout form collects:
+The Shopping Cart button is disabled when the cart is empty.
+
+### 6. Checkout Validation
+
+Customers must enter:
+
+- Full name
+- Phone number
+
+The form validates customer information using JavaScript.
+
+**Name validation:**
+- Accepts letters and spaces.
+- Rejects numbers and special characters.
+- Cannot be empty.
+
+**Phone validation:**
+- Accepts digits only.
+- Rejects letters and special characters.
+- Cannot be empty.
+
+The Confirm Booking button remains visible but is disabled until the required information is valid.
+
+### 7. Booking Confirmation
+
+When a customer submits a valid booking:
+
+1. The frontend sends the booking information to the backend.
+2. The backend validates the booking.
+3. The backend checks lesson availability.
+4. The backend saves the order in MongoDB Atlas.
+5. The backend updates the available spaces.
+6. The frontend displays a booking confirmation.
+
+The confirmation includes:
 
 - Customer name
 - Phone number
+- Number of lessons booked
+- Total price
+- Booking ID
 
-The form validates user information before submitting a booking.
+After a successful booking, the frontend retrieves the latest lesson availability from the backend.
 
-### Booking Confirmation
-
-Successful bookings display a confirmation message, booking ID and total price.
-
-### Lesson Availability
+### 8. Lesson Availability
 
 Available spaces are retrieved from MongoDB through the backend API.
 
-The backend checks availability and prevents bookings when insufficient spaces remain.
+The displayed availability changes immediately when lessons are added to or removed from the shopping cart.
 
-### Lesson Images
+The backend checks availability before confirming bookings.
 
-Each lesson has a realistic image served by the Express backend.
+Overbooking is prevented by the backend.
+
+### 9. Lesson Images
+
+Each lesson has an image served by the Express.js backend.
+
+Images are retrieved using URLs such as:
+
+https://cst3144-after-school-activities-backend.onrender.com/images/1001.jpg
+
+The backend returns a 404 response when an image does not exist.
 
 ## Frontend and Backend Communication
 
-The Vue.js frontend communicates with the Express.js backend using the JavaScript Fetch API.
+The frontend communicates with the Express.js backend using the JavaScript Fetch API.
 
-GET /lessons retrieves available activities.
+### GET /lessons
 
-POST /orders submits bookings.
+Retrieves all lesson information from MongoDB Atlas.
 
-The backend connects to MongoDB Atlas to retrieve and update data.
+The frontend uses the response to display the available activities.
+
+### POST /orders
+
+Submits customer bookings to the backend.
+
+Example request:
+
+```json
+{
+  "name": "Test Student",
+  "phone": "12345678",
+  "lessonIds": [1001]
+}
+```
+
+The backend processes the booking and returns the confirmation details.
+
+After a successful booking, the frontend calls GET `/lessons` again to refresh availability.
 
 ## Project Structure
 
-- index.html - Website structure and Vue.js application
-- style.css - Website styling
-- README.md - Frontend documentation
+```text
+CST3144-After-School-Activities-Frontend/
+│
+├── index.html
+├── style.css
+└── README.md
+```
+
+### index.html
+
+Contains:
+
+- Website HTML structure
+- Vue.js application
+- Lesson listing
+- Search and sorting functionality
+- Shopping cart
+- Checkout form
+- Validation
+- API communication
+- Booking confirmation
+
+### style.css
+
+Contains the website's styling, including:
+
+- Page layout
+- Header
+- Lesson cards
+- Buttons
+- Shopping cart
+- Checkout form
+- Responsive design
+
+### README.md
+
+Contains documentation about the frontend application.
 
 ## Running the Frontend Locally
 
-1. Download or clone the frontend repository.
+1. Clone or download the frontend GitHub repository.
 2. Open the project folder in Visual Studio Code.
-3. Open index.html using a local development server, such as VS Code Live Server.
-4. Ensure an internet connection is available for the Vue.js CDN and deployed backend.
+3. Open `index.html` using a local development server, such as VS Code Live Server.
+4. Ensure an internet connection is available for Vue.js, Font Awesome and the deployed backend.
 
 The frontend uses Vue.js through a CDN, so no frontend npm installation is required.
 
@@ -137,11 +259,11 @@ The frontend uses Vue.js through a CDN, so no frontend npm installation is requi
 
 The frontend is deployed using GitHub Pages.
 
-The backend is deployed separately using Render.
+The backend is hosted separately using Render.
 
-MongoDB Atlas is used for database storage.
+MongoDB Atlas stores lesson information and customer bookings.
 
-## Design
+## Website Design
 
 LearnHub uses:
 
@@ -149,18 +271,45 @@ LearnHub uses:
 - White text
 - Orange accent colours
 - Responsive lesson cards
-- Realistic lesson images
+- Lesson images
+- Clear navigation
+- Shopping cart and checkout sections
+
+The website uses an external stylesheet named `style.css`.
 
 ## Security
 
-Administrator-only lesson updates are protected by an API key on the backend.
+The frontend does not contain MongoDB credentials or administrator API keys.
 
-Database credentials and administrator API keys must not be included in the frontend source code.
+Administrator-only lesson updates are protected by authentication on the backend.
 
-## Coursework
+Customer booking information is validated before submission.
 
-Module: CST3144
+The backend performs additional validation and prevents overbooking.
 
-Project: After-School Activities
+## Testing
 
-Application Name: LearnHub
+The following functionality has been tested:
+
+- Displaying lessons
+- Searching lessons
+- Sorting lessons
+- Adding lessons to the cart
+- Removing lessons from the cart
+- Updating displayed availability
+- Disabling Add to Cart when availability reaches zero
+- Shopping cart navigation
+- Checkout validation
+- Submitting bookings
+- Displaying booking confirmations
+- Communicating with the deployed backend
+
+## Coursework Information
+
+**Module:** CST3144 — Full Stack Development
+
+**Academic Year:** 2026–2027
+
+**Project:** After-School Activities
+
+**Application Name:** LearnHub
