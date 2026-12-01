@@ -1,1469 +1,362 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>LearnHub</title>
-
-    <!-- Vue.js -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-
-    <!-- Font Awesome -->
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
-    >
-
-    <!-- External CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
 <div id="app" class="container">
-
-    <!-- ===================================== -->
-    <!-- HEADER                                -->
-    <!-- ===================================== -->
-
     <header>
         <h1>LearnHub</h1>
-
-        <p class="subtitle">
-            THE NEW GENERATION OF LEARNING
-        </p>
+        <p class="subtitle">THE NEW GENERATION OF LEARNING</p>
     </header>
 
-
-    <!-- ===================================== -->
-    <!-- SHOPPING CART NAVIGATION              -->
-    <!-- ===================================== -->
-
-    <button
-        type="button"
-        class="cart-navigation"
-        @click="displayCart = !displayCart"
-        :disabled="
-            bookingInProgress ||
-            (!displayCart && cart.length === 0)
-        "
-    >
-        <i
-            class="fa fa-shopping-cart"
-            aria-hidden="true"
-        ></i>
-
-        {{
-            displayCart
-                ? "Back to Lessons"
-                : "Shopping Cart (" + cart.length + ")"
-        }}
+    <button type="button" class="cart-navigation" @click="displayCart = !displayCart"
+            :disabled="bookingInProgress || (!displayCart && cart.length === 0)">
+        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+        {{ displayCart ? "Back to Lessons" : `Shopping Cart (${cart.length})` }}
     </button>
 
-
-    <!-- ===================================== -->
-    <!-- LOADING MESSAGE                       -->
-    <!-- ===================================== -->
-
-    <p
-        v-if="loadingLessons"
-        class="loading-message"
-        role="status"
-    >
-        <i
-            class="fa fa-spinner fa-spin"
-            aria-hidden="true"
-        ></i>
-
-        Loading lessons from MongoDB...
-    </p>
-
-
-    <!-- ===================================== -->
-    <!-- DATABASE ERROR                        -->
-    <!-- ===================================== -->
-
-    <div
-        v-if="lessonsError"
-        class="database-error"
-    >
-        <p class="error" role="alert">
-            {{ lessonsError }}
-        </p>
-
-        <button
-            type="button"
-            @click="loadLessons"
-        >
-            Try Again
-        </button>
+    <p v-if="loadingLessons" class="loading-message" role="status">Loading lessons from MongoDB...</p>
+    <div v-if="lessonsError" class="database-error">
+        <p class="error" role="alert">{{ lessonsError }}</p>
+        <button type="button" @click="loadLessons">Try Again</button>
     </div>
 
-
-    <!-- ===================================== -->
-    <!-- SEARCH, TEACHERS AND SORTING          -->
-    <!-- ===================================== -->
-
-    <div
-        class="sorting-controls"
-        v-if="!displayCart"
-    >
-
-        <!-- ================================= -->
-        <!-- BACKEND SEARCH                    -->
-        <!-- ================================= -->
-
+    <!-- Search and sorting controls -->
+    <div v-if="!displayCart" class="sorting-controls">
         <div class="search-group">
-
-            <label for="searchLessons">
-                Search lessons:
-            </label>
-
-            <input
-                id="searchLessons"
-                type="search"
-                v-model="searchQuery"
-                placeholder="Search by subject, location or teacher"
-                aria-label="Search lessons"
-            >
-
+            <label for="searchLessons">Search lessons:</label>
+            <input id="searchLessons" type="search" v-model="searchQuery"
+                   placeholder="Search by subject, location or teacher">
         </div>
-
-
-        <!-- ================================= -->
-        <!-- TEACHER SELECTION                 -->
-        <!-- ================================= -->
-
         <div class="sort-group">
-
-            <label for="teacherSelect">
-                Select Teacher:
-            </label>
-
-            <select
-                id="teacherSelect"
-                v-model="selectedTeacher"
-            >
-
-                <option value="">
-                    All Teachers
-                </option>
-
-                <option
-                    v-for="teacher in teacherOptions"
-                    :key="teacher"
-                    :value="teacher"
-                >
+            <label for="teacherSelect">Select Teacher:</label>
+            <select id="teacherSelect" v-model="selectedTeacher">
+                <option value="">All Teachers</option>
+                <option v-for="teacher in teacherOptions" :key="teacher" :value="teacher">
                     {{ teacher }}
                 </option>
-
             </select>
-
         </div>
-
-
-        <!-- ================================= -->
-        <!-- SORT BY                           -->
-        <!-- ================================= -->
-
         <div class="sort-group">
-
-            <label for="sortBy">
-                Sort by:
-            </label>
-
-            <select
-                id="sortBy"
-                v-model="sortBy"
-            >
-                <option value="subject">
-                    Subject
-                </option>
-
-                <option value="teacher">
-                    Teacher
-                </option>
-
-                <option value="location">
-                    Location
-                </option>
-
-                <option value="price">
-                    Price
-                </option>
-
-                <option value="spaces">
-                    Available Spaces
-                </option>
+            <label for="sortBy">Sort by:</label>
+            <select id="sortBy" v-model="sortBy">
+                <option value="subject">Subject</option>
+                <option value="teacher">Teacher</option>
+                <option value="location">Location</option>
+                <option value="price">Price</option>
+                <option value="spaces">Available Spaces</option>
             </select>
-
         </div>
-
-
-        <!-- ================================= -->
-        <!-- SORT ORDER                        -->
-        <!-- ================================= -->
-
         <div class="sort-group">
-
-            <label for="sortOrder">
-                Order:
-            </label>
-
-            <select
-                id="sortOrder"
-                v-model="sortOrder"
-            >
-                <option value="asc">
-                    Ascending
-                </option>
-
-                <option value="desc">
-                    Descending
-                </option>
+            <label for="sortOrder">Order:</label>
+            <select id="sortOrder" v-model="sortOrder">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
             </select>
-
         </div>
-
     </div>
 
-
-    <!-- ===================================== -->
-    <!-- LESSON LISTING                        -->
-    <!-- ===================================== -->
-
+    <!-- Lesson listing -->
     <main v-if="!displayCart">
-
-        <!-- Search Loading -->
-        <p
-            v-if="searchLoading && !loadingLessons"
-            class="loading-message"
-            role="status"
-        >
-            <i
-                class="fa fa-spinner fa-spin"
-                aria-hidden="true"
-            ></i>
-
-            Searching lessons...
+        <p v-if="searchLoading && !loadingLessons" class="loading-message" role="status">Searching lessons...</p>
+        <p v-if="searchError" class="error" role="alert">{{ searchError }}</p>
+        <p v-if="!loadingLessons && !lessonsError && !searchLoading && !searchError && !sortedLessons.length"
+           class="no-results">
+            {{ searchQuery.trim() || selectedTeacher
+                ? "No lessons match your filters. Try another search or teacher."
+                : "No lessons are currently available." }}
         </p>
 
-
-        <!-- Search Error -->
-        <p
-            v-if="searchError && !loadingLessons"
-            class="error"
-            role="alert"
-        >
-            {{ searchError }}
-        </p>
-
-
-        <!-- No Results -->
-        <p
-            v-if="
-                !loadingLessons &&
-                !lessonsError &&
-                !searchLoading &&
-                !searchError &&
-                sortedLessons.length === 0
-            "
-            class="no-results"
-        >
-            {{
-                searchQuery.trim() || selectedTeacher
-                    ? "No lessons match your filters. Try another search or teacher."
-                    : "No lessons are currently available."
-            }}
-        </p>
-
-
-        <!-- ================================= -->
-        <!-- LESSON GRID                       -->
-        <!-- ================================= -->
-
-        <div
-            class="lesson-grid"
-            v-if="!searchLoading && !searchError"
-        >
-
-            <article
-                class="lesson-card"
-                v-for="lesson in sortedLessons"
-                :key="lesson.id"
-            >
-
-                <!-- Lesson Image -->
-                <img
-                    :src="`${apiUrl}/images/${lesson.id}.jpg`"
-                    :alt="lesson.subject + ' lesson'"
-                    class="lesson-image"
-                    loading="lazy"
-                >
-
-
-                <!-- Lesson Subject -->
-                <h2>
-                    {{ lesson.subject }}
-                </h2>
-
-
-                <!-- Teacher Name -->
-                <p class="lesson-teacher">
-                    <strong>Teacher:</strong>
-                    {{ lesson.teacher || "Not assigned" }}
-                </p>
-
-
-                <!-- Lesson Location -->
-                <p>
-                    <strong>Location:</strong>
-                    {{ lesson.location }}
-                </p>
-
-
-                <!-- Lesson Price -->
-                <p>
-                    <strong>Price:</strong>
-                    Rs {{ lesson.price }}
-                </p>
-
-
-                <!-- Available Spaces -->
-                <p class="spaces">
-                    <strong>Available spaces:</strong>
-                    {{ lesson.spaces }}
-                </p>
-
-
-                <!-- Add to Cart -->
-                <button
-                    type="button"
-                    @click="addToCart(lesson)"
-                    :disabled="
-                        lesson.spaces <= 0 ||
-                        loadingLessons ||
-                        !!lessonsError
-                    "
-                >
-
-                    <i
-                        class="fa fa-cart-plus"
-                        aria-hidden="true"
-                    ></i>
-
-                    {{
-                        lesson.spaces <= 0
-                            ? "Fully Booked"
-                            : "Add to Cart"
-                    }}
-
+        <div v-if="!searchLoading && !searchError" class="lesson-grid">
+            <article v-for="lesson in sortedLessons" :key="lesson.id" class="lesson-card">
+                <img :src="`${apiUrl}/images/${lesson.id}.jpg`" :alt="lesson.subject + ' lesson'"
+                     class="lesson-image" loading="lazy">
+                <h2>{{ lesson.subject }}</h2>
+                <p class="lesson-teacher"><strong>Teacher:</strong> {{ lesson.teacher || "Not assigned" }}</p>
+                <p><strong>Location:</strong> {{ lesson.location }}</p>
+                <p><strong>Price:</strong> Rs {{ lesson.price }}</p>
+                <p class="spaces"><strong>Available spaces:</strong> {{ lesson.spaces }}</p>
+                <button type="button" @click="addToCart(lesson)"
+                        :disabled="lesson.spaces <= 0 || loadingLessons || !!lessonsError || bookingInProgress || !!pendingBooking">
+                    <i class="fa fa-cart-plus" aria-hidden="true"></i>
+                    {{ lesson.spaces <= 0 ? "Fully Booked" : "Add to Cart" }}
                 </button>
-
             </article>
-
         </div>
-
     </main>
 
-
-    <!-- ===================================== -->
-    <!-- SHOPPING CART PAGE                    -->
-    <!-- ===================================== -->
-
-    <section
-        v-else
-        class="cart-section"
-    >
-
+    <!-- Cart, checkout and confirmation -->
+    <section v-else class="cart-section">
         <h2>Your Shopping Cart</h2>
 
-
-        <!-- ================================= -->
-        <!-- BOOKING CONFIRMATION              -->
-        <!-- ================================= -->
-
-        <div
-            v-if="confirmation"
-            class="confirmation"
-            role="status"
-        >
-
-            <i
-                class="fa fa-check-circle"
-                aria-hidden="true"
-            ></i>
-
+        <div v-if="confirmation" class="confirmation" role="status">
+            <i class="fa fa-check-circle" aria-hidden="true"></i>
             <h3>Booking Confirmed!</h3>
-
-            <p>
-                Thank you, {{ confirmation.name }}.
-            </p>
-
-            <p>
-                Your booking has been saved successfully.
-            </p>
-
-            <p>
-                <strong>Phone:</strong>
-                {{ confirmation.phone }}
-            </p>
-
-            <p>
-                <strong>Lessons booked:</strong>
-                {{ confirmation.lessonIds.length }}
-            </p>
-
-            <p>
-                <strong>Total:</strong>
-                Rs {{ confirmation.total }}
-            </p>
-
-            <p class="booking-id">
-                <strong>Booking ID:</strong>
-                {{ confirmation.orderId }}
-            </p>
-
+            <p>Thank you, {{ confirmation.name }}.</p>
+            <p>Your booking has been saved successfully.</p>
+            <p><strong>Phone:</strong> {{ confirmation.phone }}</p>
+            <p><strong>Lessons booked:</strong> {{ confirmation.lessonIds.length }}</p>
+            <p><strong>Total:</strong> Rs {{ confirmation.total }}</p>
+            <p class="booking-id"><strong>Booking ID:</strong> {{ confirmation.orderId }}</p>
         </div>
 
-
-        <!-- ================================= -->
-        <!-- CART AND CHECKOUT                 -->
-        <!-- ================================= -->
-
         <template v-else>
-
-            <!-- Empty Cart -->
-            <p
-                v-if="cart.length === 0"
-                class="empty-cart"
-            >
-                Your shopping cart is empty.
-            </p>
-
-
+            <p v-if="cart.length === 0" class="empty-cart">Your shopping cart is empty.</p>
             <div v-else>
-
-                <!-- ================================= -->
-                <!-- CART ITEMS                        -->
-                <!-- ================================= -->
-
-                <div
-                    class="cart-item"
-                    v-for="(lesson, index) in cartLessons"
-                    :key="index"
-                >
-
-                    <h3>
-                        {{ lesson.subject }}
-                    </h3>
-
-                    <p>
-                        <strong>Teacher:</strong>
-                        {{ lesson.teacher || "Not assigned" }}
-                    </p>
-
-                    <p>
-                        <strong>Location:</strong>
-                        {{ lesson.location }}
-                    </p>
-
-                    <p>
-                        <strong>Price:</strong>
-                        Rs {{ lesson.price }}
-                    </p>
-
-                    <button
-                        type="button"
-                        class="remove-button"
-                        @click="removeFromCart(index)"
-                        :disabled="bookingInProgress"
-                    >
-                        <i
-                            class="fa fa-trash"
-                            aria-hidden="true"
-                        ></i>
-
-                        Remove
+                <div v-for="(lesson, index) in cartLessons" :key="index" class="cart-item">
+                    <h3>{{ lesson.subject }}</h3>
+                    <p><strong>Teacher:</strong> {{ lesson.teacher || "Not assigned" }}</p>
+                    <p><strong>Location:</strong> {{ lesson.location }}</p>
+                    <p><strong>Price:</strong> Rs {{ lesson.price }}</p>
+                    <button type="button" class="remove-button" @click="removeFromCart(index)"
+                            :disabled="bookingInProgress || !!pendingBooking">
+                        <i class="fa fa-trash" aria-hidden="true"></i> Remove
                     </button>
-
                 </div>
 
-
-                <!-- ================================= -->
-                <!-- CART TOTAL                        -->
-                <!-- ================================= -->
-
-                <div class="cart-total">
-
-                    <h3>
-                        Cart Total: Rs {{ cartTotal }}
-                    </h3>
-
-                </div>
-
-
-                <!-- ================================= -->
-                <!-- CHECKOUT FORM                     -->
-                <!-- ================================= -->
-
-                <form
-                    class="checkout-box"
-                    @submit.prevent="checkout"
-                >
-
+                <div class="cart-total"><h3>Cart Total: Rs {{ cartTotal }}</h3></div>
+                <form class="checkout-box" @submit.prevent="checkout">
                     <h3>Checkout</h3>
-
-
-                    <!-- Customer Name -->
-                    <label for="customerName">
-                        Full Name:
-                    </label>
-
-                    <input
-                        id="customerName"
-                        type="text"
-                        v-model="customerName"
-                        placeholder="Enter your full name"
-                        autocomplete="name"
-                    >
-
-
-                    <!-- Name Validation -->
-                    <p
-                        class="error"
-                        v-if="
-                            customerName !== '' &&
-                            !isNameValid
-                        "
-                    >
+                    <label for="customerName">Full Name:</label>
+                    <input id="customerName" type="text" v-model="customerName"
+                           placeholder="Enter your full name" autocomplete="name"
+                           :disabled="bookingInProgress || !!pendingBooking">
+                    <p v-if="customerName !== '' && !isNameValid" class="error">
                         Name must contain letters and spaces only.
                     </p>
 
-
-                    <!-- Customer Phone -->
-                    <label for="customerPhone">
-                        Phone Number:
-                    </label>
-
-                    <input
-                        id="customerPhone"
-                        type="tel"
-                        inputmode="numeric"
-                        v-model="customerPhone"
-                        placeholder="Enter your phone number"
-                        autocomplete="tel"
-                    >
-
-
-                    <!-- Phone Validation -->
-                    <p
-                        class="error"
-                        v-if="
-                            customerPhone !== '' &&
-                            !isPhoneValid
-                        "
-                    >
+                    <label for="customerPhone">Phone Number:</label>
+                    <input id="customerPhone" type="tel" inputmode="numeric" v-model="customerPhone"
+                           placeholder="Enter your phone number" autocomplete="tel"
+                           :disabled="bookingInProgress || !!pendingBooking">
+                    <p v-if="customerPhone !== '' && !isPhoneValid" class="error">
                         Phone number must contain digits only.
                     </p>
 
-
-                    <!-- Booking Error -->
-                    <p
-                        v-if="bookingError"
-                        class="error"
-                        role="alert"
-                    >
-                        {{ bookingError }}
+                    <p v-if="pendingBooking && !bookingInProgress" role="status">
+                        Booking prepared. Select Confirm Booking to retry confirmation if needed.
                     </p>
-
-
-                    <!-- Confirm Booking -->
-                    <button
-                        type="submit"
-                        class="checkout-button"
-                        :disabled="
-                            !isCheckoutValid ||
-                            bookingInProgress
-                        "
-                    >
-
-                        <i
-                            class="fa fa-check"
-                            aria-hidden="true"
-                        ></i>
-
-                        {{
-                            bookingInProgress
-                                ? "Processing Booking..."
-                                : "Confirm Booking"
-                        }}
-
+                    <p v-if="bookingError" class="error" role="alert">{{ bookingError }}</p>
+                    <button type="submit" class="checkout-button"
+                            :disabled="bookingInProgress || (!pendingBooking && !isCheckoutValid)">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        {{ bookingInProgress ? "Processing Booking..." : "Confirm Booking" }}
                     </button>
-
                 </form>
-
             </div>
-
         </template>
-
     </section>
-
 </div>
 
-
-<!-- ===================================== -->
-<!-- VUE APPLICATION                       -->
-<!-- ===================================== -->
-
 <script>
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-const { createApp } = Vue;
-
-
-// =====================================
-// BACKEND CONFIGURATION
-// =====================================
-
-// Use local backend for Live Server testing.
-// Use Render backend on GitHub Pages.
-
-const isLocal = [
-    "localhost",
-    "127.0.0.1"
-].includes(window.location.hostname);
-
-
-const app = createApp({
-
-    // =====================================
-    // APPLICATION DATA
-    // =====================================
-
+Vue.createApp({
     data() {
-
         return {
-
-            // Existing Backend URL
-            apiUrl: isLocal
-                ? "http://localhost:3000"
+            apiUrl: isLocal ? "http://localhost:3000"
                 : "https://cst3144-after-school-activities-backend.onrender.com",
-
-
-            // =================================
-            // BACKEND SEARCH
-            // =================================
-
-            searchQuery: "",
-
-            searchResultIds: null,
-
-            searchLoading: false,
-
-            searchError: "",
-
-            searchTimeoutId: null,
-
-            searchRequestId: 0,
-
-
-            // =================================
-            // TEACHER SELECTION
-            // =================================
-
-            selectedTeacher: "",
-
-
-            // =================================
-            // SORTING
-            // =================================
-
-            sortBy: "subject",
-
-            sortOrder: "asc",
-
-
-            // =================================
-            // SHOPPING CART
-            // =================================
-
-            cart: [],
-
-            displayCart: false,
-
-
-            // =================================
-            // CUSTOMER INFORMATION
-            // =================================
-
-            customerName: "",
-
-            customerPhone: "",
-
-
-            // =================================
-            // BOOKING STATUS
-            // =================================
-
-            confirmation: null,
-
-            bookingInProgress: false,
-
-            bookingError: "",
-
-
-            // =================================
-            // DATABASE STATUS
-            // =================================
-
-            loadingLessons: false,
-
-            lessonsError: "",
-
-
-            // =================================
-            // ALL LESSONS FROM MONGODB
-            // =================================
-
-            lessons: []
-
+            lessons: [], loadingLessons: false, lessonsError: "",
+            searchQuery: "", searchResultIds: null, searchLoading: false,
+            searchError: "", searchTimeoutId: null, searchRequestId: 0,
+            selectedTeacher: "", sortBy: "subject", sortOrder: "asc",
+            cart: [], displayCart: false,
+            customerName: "", customerPhone: "",
+            confirmation: null, pendingBooking: null,
+            bookingInProgress: false, bookingError: ""
         };
-
     },
 
+    mounted() { this.loadLessons(); },
+    beforeUnmount() { clearTimeout(this.searchTimeoutId); },
 
-    // =====================================
-    // LOAD LESSONS ON START
-    // =====================================
-
-    mounted() {
-
-        this.loadLessons();
-
-    },
-
-
-    // =====================================
-    // CLEAN UP SEARCH TIMER
-    // =====================================
-
-    beforeUnmount() {
-
-        clearTimeout(this.searchTimeoutId);
-
-    },
-
-
-    // =====================================
-    // WATCH SEARCH INPUT
-    // =====================================
-
+    // Wait until the user stops typing before calling the backend.
     watch: {
-
         searchQuery() {
-
             clearTimeout(this.searchTimeoutId);
-
-
-            // Invalidate previous requests
             this.searchRequestId++;
-
-
             this.searchError = "";
-
-
-            // Empty search: show all lessons
-            // or lessons for selected teacher.
-
             if (!this.searchQuery.trim()) {
-
                 this.searchResultIds = null;
-
                 this.searchLoading = false;
-
                 return;
-
             }
-
-
-            // Hide old results
             this.searchResultIds = [];
-
             this.searchLoading = true;
-
-
-            // Debounce backend requests
-            this.searchTimeoutId = setTimeout(() => {
-
-                this.searchLessons();
-
-            }, 300);
-
+            this.searchTimeoutId = setTimeout(() => this.searchLessons(), 300);
         }
-
     },
-
-
-    // =====================================
-    // COMPUTED PROPERTIES
-    // =====================================
 
     computed: {
-
-        // =================================
-        // GENERATE TEACHER OPTIONS
-        // =================================
-
         teacherOptions() {
-
-            // Get teacher names from the
-            // complete MongoDB lesson list.
-
-            const teachers = this.lessons
-                .map(lesson => {
-
-                    return typeof lesson.teacher === "string"
-                        ? lesson.teacher.trim()
-                        : "";
-
-                })
-                .filter(name => name.length > 0);
-
-
-            // Remove duplicates
-            const uniqueTeachers = [
-                ...new Set(teachers)
-            ];
-
-
-            // Sort teachers alphabetically
-            return uniqueTeachers.sort((a, b) => {
-
-                return a.localeCompare(
-                    b,
-                    undefined,
-                    {
-                        sensitivity: "base"
-                    }
-                );
-
-            });
-
+            const names = this.lessons.map(lesson => lesson.teacher)
+                .filter(name => typeof name === "string" && name.trim())
+                .map(name => name.trim());
+            return [...new Set(names)].sort((a, b) => a.localeCompare(b));
         },
-
-
-        // =================================
-        // FILTER AND SORT LESSONS
-        // =================================
-
         sortedLessons() {
-
-            // =================================
-            // STEP 1: BACKEND SEARCH RESULTS
-            // =================================
-
-            // A null value means no active search.
-            // Otherwise use IDs returned by Express.
-
-            const matchingIds =
-                this.searchResultIds === null
-                    ? null
-                    : new Set(this.searchResultIds);
-
-
-            // =================================
-            // STEP 2: TEACHER SELECTION
-            // =================================
-
-            const filteredLessons =
-                this.lessons.filter(lesson => {
-
-                    // Must match backend search
-                    const matchesSearch =
-                        matchingIds === null ||
-                        matchingIds.has(lesson.id);
-
-
-                    // Must match selected teacher
-                    const matchesTeacher =
-                        !this.selectedTeacher ||
-                        lesson.teacher === this.selectedTeacher;
-
-
-                    return (
-                        matchesSearch &&
-                        matchesTeacher
-                    );
-
-                });
-
-
-            // =================================
-            // STEP 3: SORT RESULTS
-            // =================================
-
-            return [...filteredLessons].sort((a, b) => {
-
-                let result;
-
-
-                // Alphabetical fields
-                if (
-                    [
-                        "subject",
-                        "location",
-                        "teacher"
-                    ].includes(this.sortBy)
-                ) {
-
-                    const valueA = String(
-                        a[this.sortBy] || ""
-                    );
-
-                    const valueB = String(
-                        b[this.sortBy] || ""
-                    );
-
-
-                    result = valueA.localeCompare(
-                        valueB,
-                        undefined,
-                        {
-                            sensitivity: "base"
-                        }
-                    );
-
-                } else {
-
-                    // Numerical fields
-                    result =
-                        a[this.sortBy] -
-                        b[this.sortBy];
-
-                }
-
-
-                // Ascending or descending
-                return this.sortOrder === "asc"
-                    ? result
-                    : -result;
-
+            const results = this.lessons.filter(lesson =>
+                (this.searchResultIds === null || this.searchResultIds.includes(lesson.id)) &&
+                (!this.selectedTeacher || lesson.teacher === this.selectedTeacher)
+            );
+            return results.sort((a, b) => {
+                const field = this.sortBy;
+                const comparison = ["subject", "teacher", "location"].includes(field)
+                    ? String(a[field] || "").localeCompare(String(b[field] || ""), undefined, { sensitivity: "base" })
+                    : a[field] - b[field];
+                return this.sortOrder === "asc" ? comparison : -comparison;
             });
-
         },
-
-
-        // =================================
-        // CART LESSON DETAILS
-        // =================================
-
         cartLessons() {
-
-            // Always use all lessons.
-            // Searching or selecting teachers
-            // must not remove cart items.
-
-            return this.cart
-                .map(lessonId => {
-
-                    return this.lessons.find(lesson => {
-
-                        return lesson.id === lessonId;
-
-                    });
-
-                })
-                .filter(
-                    lesson => lesson !== undefined
-                );
-
+            return this.cart.map(id => this.lessons.find(lesson => lesson.id === id))
+                .filter(Boolean);
         },
-
-
-        // =================================
-        // CART TOTAL
-        // =================================
-
         cartTotal() {
-
-            return this.cartLessons.reduce(
-                (total, lesson) => {
-
-                    return total + lesson.price;
-
-                },
-                0
-            );
-
+            return this.cartLessons.reduce((sum, lesson) => sum + lesson.price, 0);
         },
-
-
-        // =================================
-        // VALIDATE CUSTOMER NAME
-        // =================================
-
         isNameValid() {
-
-            return /^[A-Za-z]+(?: [A-Za-z]+)*$/.test(
-                this.customerName.trim()
-            );
-
+            return /^[A-Za-z]+(?: [A-Za-z]+)*$/.test(this.customerName.trim());
         },
-
-
-        // =================================
-        // VALIDATE PHONE NUMBER
-        // =================================
-
         isPhoneValid() {
-
-            return /^[0-9]+$/.test(
-                this.customerPhone.trim()
-            );
-
+            return /^[0-9]+$/.test(this.customerPhone.trim());
         },
-
-
-        // =================================
-        // VALIDATE CHECKOUT
-        // =================================
-
         isCheckoutValid() {
-
-            return (
-                this.cart.length > 0 &&
-                this.cartLessons.length === this.cart.length &&
-                this.isNameValid &&
-                this.isPhoneValid &&
-                !this.loadingLessons &&
-                !this.lessonsError
-            );
-
+            return this.cart.length > 0 && this.cartLessons.length === this.cart.length &&
+                this.isNameValid && this.isPhoneValid && !this.loadingLessons && !this.lessonsError;
         }
-
     },
 
-
-    // =====================================
-    // APPLICATION METHODS
-    // =====================================
-
     methods: {
-
-        // =================================
-        // SEARCH THROUGH EXPRESS BACKEND
-        // =================================
-
+        // Search is performed by Express; Vue only displays the returned IDs.
         async searchLessons() {
-
-            const search =
-                this.searchQuery.trim();
-
-
-            const requestId =
-                ++this.searchRequestId;
-
-
-            // Empty search
+            const search = this.searchQuery.trim();
+            const requestId = ++this.searchRequestId;
             if (!search) {
-
                 this.searchResultIds = null;
-
                 this.searchLoading = false;
-
                 this.searchError = "";
-
                 return;
-
             }
-
-
             this.searchLoading = true;
-
             this.searchError = "";
-
-
             try {
-
-                // Search through Express API
-                const response = await fetch(
-                    `${this.apiUrl}/lessons?search=${encodeURIComponent(search)}`
-                );
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        "Failed to search lessons."
-                    );
-
+                const response = await fetch(`${this.apiUrl}/lessons?search=${encodeURIComponent(search)}`);
+                if (!response.ok) throw new Error("Search request failed.");
+                const results = await response.json();
+                if (!Array.isArray(results)) throw new Error("Invalid search response.");
+                if (requestId === this.searchRequestId) {
+                    this.searchResultIds = results.map(lesson => lesson.id);
                 }
-
-
-                const results =
-                    await response.json();
-
-
-                if (!Array.isArray(results)) {
-
-                    throw new Error(
-                        "Invalid search results."
-                    );
-
-                }
-
-
-                // Ignore outdated requests
-                if (
-                    requestId !== this.searchRequestId
-                ) {
-
-                    return;
-
-                }
-
-
-                // Save matching lesson IDs
-                this.searchResultIds = results.map(
-                    lesson => lesson.id
-                );
-
             } catch (error) {
-
-                if (
-                    requestId !== this.searchRequestId
-                ) {
-
-                    return;
-
-                }
-
-
-                console.error(
-                    "Lesson search error:",
-                    error
-                );
-
-
+                if (requestId !== this.searchRequestId) return;
+                console.error(error);
                 this.searchResultIds = [];
-
-
-                this.searchError =
-                    "Unable to search lessons. " +
-                    "Please check your backend connection.";
-
+                this.searchError = "Unable to search lessons. Please check your backend connection.";
             } finally {
-
-                if (
-                    requestId === this.searchRequestId
-                ) {
-
-                    this.searchLoading = false;
-
-                }
-
+                if (requestId === this.searchRequestId) this.searchLoading = false;
             }
-
         },
 
-
-        // =====================================
-        // LOAD LESSONS FROM MONGODB
-        // =====================================
-
+        // Keep every lesson available for cart lookups, even when searching.
         async loadLessons() {
-
             this.loadingLessons = true;
-
             this.lessonsError = "";
-
-
             try {
-
-                // Get all lessons
-                const response = await fetch(
-                    `${this.apiUrl}/lessons`
-                );
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        "Failed to load lessons."
-                    );
-
-                }
-
-
-                const lessons =
-                    await response.json();
-
-
-                if (!Array.isArray(lessons)) {
-
-                    throw new Error(
-                        "Invalid lesson data."
-                    );
-
-                }
-
-
-                // Keep complete lesson list.
-                // Account for quantities in cart.
-
+                const response = await fetch(`${this.apiUrl}/lessons`);
+                if (!response.ok) throw new Error("Failed to load lessons.");
+                const lessons = await response.json();
+                if (!Array.isArray(lessons)) throw new Error("Invalid lesson data.");
                 this.lessons = lessons.map(lesson => {
-
-                    const selectedQuantity =
-                        this.cart.filter(
-                            id => id === lesson.id
-                        ).length;
-
-
-                    return {
-
-                        ...lesson,
-
-                        spaces: Math.max(
-                            0,
-                            lesson.spaces - selectedQuantity
-                        )
-
-                    };
-
+                    const inCart = this.cart.filter(id => id === lesson.id).length;
+                    return { ...lesson, spaces: Math.max(0, lesson.spaces - inCart) };
                 });
-
-
-                // Refresh backend search if active
-                if (this.searchQuery.trim()) {
-
-                    await this.searchLessons();
-
-                }
-
+                if (this.searchQuery.trim()) await this.searchLessons();
             } catch (error) {
-
-                console.error(
-                    "Error loading lessons:",
-                    error
-                );
-
-
-                this.lessonsError =
-                    "Unable to load lessons. " +
-                    "Please check your backend connection.";
-
+                console.error(error);
+                this.lessonsError = "Unable to load lessons. Please check your backend connection.";
             } finally {
-
                 this.loadingLessons = false;
-
             }
-
         },
-
-
-        // =====================================
-        // ADD LESSON TO CART
-        // =====================================
 
         addToCart(lesson) {
-
-            if (
-                lesson.spaces > 0 &&
-                !this.loadingLessons &&
-                !this.lessonsError
-            ) {
-
-                // Add lesson ID to cart
-                this.cart.push(lesson.id);
-
-
-                // Reduce displayed availability
-                lesson.spaces--;
-
-
-                // Clear previous messages
-                this.confirmation = null;
-
-                this.bookingError = "";
-
-            }
-
+            if (lesson.spaces <= 0 || this.loadingLessons || this.lessonsError ||
+                this.bookingInProgress || this.pendingBooking) return;
+            this.cart.push(lesson.id);
+            lesson.spaces--;
+            this.confirmation = null;
+            this.bookingError = "";
         },
-
-
-        // =====================================
-        // REMOVE LESSON FROM CART
-        // =====================================
 
         removeFromCart(index) {
-
-            const lessonId =
-                this.cart[index];
-
-
-            // Find selected lesson in full list
-            const lesson = this.lessons.find(item => {
-
-                return item.id === lessonId;
-
-            });
-
-
-            // Restore displayed availability
-            if (lesson) {
-
-                lesson.spaces++;
-
-            }
-
-
-            // Remove lesson from cart
+            if (this.bookingInProgress || this.pendingBooking) return;
+            const lesson = this.lessons.find(item => item.id === this.cart[index]);
+            if (lesson) lesson.spaces++;
             this.cart.splice(index, 1);
-
-
             this.bookingError = "";
-
         },
 
-
-        // =====================================
-        // SUBMIT BOOKING TO MONGODB
-        // =====================================
-
+        // POST prepares the order; PUT confirms it and deducts spaces once.
         async checkout() {
-
-            // Validate before submitting
-            if (
-                !this.isCheckoutValid ||
-                this.bookingInProgress
-            ) {
-
-                return;
-
-            }
-
-
+            if (this.bookingInProgress || (!this.pendingBooking && !this.isCheckoutValid)) return;
             this.bookingInProgress = true;
-
             this.bookingError = "";
-
-
-            // Prepare order
-            const order = {
-
-                name: this.customerName.trim(),
-
-                phone: this.customerPhone.trim(),
-
-                lessonIds: [...this.cart]
-
-            };
-
-
             try {
-
-                // Send booking to backend
-                const response = await fetch(
-                    `${this.apiUrl}/orders`,
-                    {
-
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-
+                if (!this.pendingBooking) {
+                    const order = {
+                        name: this.customerName.trim(), phone: this.customerPhone.trim(),
+                        lessonIds: [...this.cart], bookingFlow: "two-step"
+                    };
+                    const response = await fetch(`${this.apiUrl}/orders`, {
+                        method: "POST", headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(order)
-
+                    });
+                    const prepared = await response.json();
+                    if (!response.ok) throw new Error(prepared.message || "Unable to prepare booking.");
+                    if (prepared.status !== "pending" || !prepared.orderId || !prepared.confirmationToken) {
+                        throw new Error("Invalid booking preparation response.");
                     }
-                );
-
-
-                // Read response
-                const result =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        result.message ||
-                        "Booking failed."
-                    );
-
+                    this.pendingBooking = { ...order, orderId: prepared.orderId,
+                        confirmationToken: prepared.confirmationToken, total: prepared.total };
                 }
 
+                const pending = this.pendingBooking;
+                const response = await fetch(`${this.apiUrl}/lessons/${pending.lessonIds[0]}`, {
+                    method: "PUT", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "confirm-booking", bookingId: pending.orderId,
+                        confirmationToken: pending.confirmationToken })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    if (response.status === 410) this.pendingBooking = null;
+                    throw new Error(result.message || "Unable to confirm booking.");
+                }
+                if (result.status !== "confirmed") throw new Error("Booking was not confirmed.");
 
-                // Save booking confirmation
-                this.confirmation = {
-
-                    name: order.name,
-
-                    phone: order.phone,
-
-                    lessonIds: [
-                        ...order.lessonIds
-                    ],
-
-                    total: result.total,
-
-                    orderId: result.orderId
-
-                };
-
-
-                // Clear cart
+                this.confirmation = { name: pending.name, phone: pending.phone,
+                    lessonIds: [...pending.lessonIds], total: result.total, orderId: result.orderId };
+                this.pendingBooking = null;
                 this.cart = [];
-
-
-                // Clear customer details
                 this.customerName = "";
-
                 this.customerPhone = "";
-
-
-                // Reload current availability
                 await this.loadLessons();
-
             } catch (error) {
-
-                console.error(
-                    "Booking error:",
-                    error
-                );
-
-
-                this.bookingError =
-                    error.message ||
-                    "Unable to complete booking.";
-
-
-                // Keep cart and refresh spaces
+                console.error(error);
+                this.bookingError = error.message || "Unable to complete booking.";
                 await this.loadLessons();
-
             } finally {
-
                 this.bookingInProgress = false;
-
             }
-
         }
-
     }
-
-});
-
-
-// =====================================
-// START LEARNHUB
-// =====================================
-
-app.mount("#app");
-
+}).mount("#app");
 </script>
-
 </body>
 </html>
